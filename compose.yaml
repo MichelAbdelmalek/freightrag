@@ -15,7 +15,7 @@ services:
   # Postgres 17 + pgvector. The password comes from a file secret (secrets/db_password, see README step 1) and is only
   # used when the volume is empty; an existing volume keeps its own password.
   db:
-    image: pgvector/pgvector:0.8.0-pg17@sha256:40b404964359299eefdd5f8518facf1886c562848cf4de13b6eaf91cb70c2b87
+    image: pgvector/pgvector:0.8.7-pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
     restart: unless-stopped
     environment:
       POSTGRES_USER: freightrag
@@ -139,7 +139,7 @@ services:
   # Trust authentication is acceptable ONLY because of that isolation, and it means no test password exists.
   testdb:
     profiles: ["integration"]
-    image: pgvector/pgvector:0.8.6-pg17@sha256:cf134a767f474095eeba57e0117be8e568e011a63f33fbf252f14c9b760f8e6f
+    image: pgvector/pgvector:0.8.7-pg17@sha256:b513c48566e4777cd3370451400000c78eda6a08131d68f4c31d4a76f27bd8fd
     environment:
       POSTGRES_HOST_AUTH_METHOD: trust
     tmpfs:
