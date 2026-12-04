@@ -145,7 +145,7 @@ below. The key is only ever read from `JUDGE_API_KEY`, and the cited chunks and 
 |---|---|---|
 | `JUDGE_PROVIDER` | `ollama` | `ollama` or `openai` (any OpenAI-compatible endpoint) |
 | `JUDGE_MODEL` | `qwen3:8b` | model name |
-| `JUDGE_BASE_URL` | `http://host.docker.internal:11434` | required for `openai`, e.g. `https://api.openai.com/v1` |
+| `JUDGE_BASE_URL` | `http://ollama:11434` under compose (the stack's own Ollama) | required for `openai`, e.g. `https://api.openai.com/v1` |
 | `JUDGE_API_KEY` | — | required for `openai`; environment only, never printed, logged or saved |
 | `JUDGE_TIMEOUT_S` | `900` | per judge call |
 

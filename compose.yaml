@@ -2,7 +2,8 @@
 #
 #   docker compose up -d --build --wait     database, Ollama, model pulls, migration, extract, api, answer
 #
-# Postgres and Ollama are services here (published on 127.0.0.1:55432 and 127.0.0.1:11434 for your own tools); the app
+# Postgres and Ollama are services here (published on 127.0.0.1:55432 and 127.0.0.1:11435 for your own tools; the Ollama
+# port is 11435, not Ollama's usual 11434, so it does not clash with the Ollama desktop app; set OLLAMA_HOST_PORT to change it); the app
 # reaches them by service name over the compose network. Their data lives in the named volumes freightrag-pgdata and
 # freightrag-ollama, which survive `docker compose down` (only `down -v` removes them).
 # One-off tools (tests, ingest, docs, evals, user-secrets) sit behind profiles: `docker compose run --rm <name>` still works.
@@ -39,8 +40,8 @@ services:
     image: ollama/ollama:0.30.9@sha256:1a72f129b5f18e4552a15fb9356c23c16513aa54400b9538897990fb597b5df2
     restart: unless-stopped
     ports:
-      # Localhost only.
-      - "127.0.0.1:11434:11434"
+      # Localhost only. Host port 11435 by default (see the top of this file); the container port stays 11434.
+      - "127.0.0.1:${OLLAMA_HOST_PORT:-11435}:11434"
     volumes:
       - ollama:/root/.ollama
     security_opt:
@@ -156,8 +157,8 @@ services:
       context: .
       target: api
     ports:
-      # Bound to localhost only: the API keys travel over plain HTTP.
-      - "127.0.0.1:8080:8080"
+      # Bound to localhost only: the API keys travel over plain HTTP. Another program on 8080? Set API_HOST_PORT.
+      - "127.0.0.1:${API_HOST_PORT:-8080}:8080"
     volumes:
       # ONLY this project's User Secrets folder (password + API keys), read-only.
       - ${HOME}/.microsoft/usersecrets/bc38a00e-bd57-4c78-9333-1f52ff1438ed:/home/app/.microsoft/usersecrets/bc38a00e-bd57-4c78-9333-1f52ff1438ed:ro
@@ -315,7 +316,8 @@ services:
       - FREIGHTRAG_API_KEY_TENANT_DELTA_HAUL
       - JUDGE_PROVIDER
       - JUDGE_MODEL
-      - JUDGE_BASE_URL
+      # Default: the Ollama service of this stack (not the Ollama desktop app on the host).
+      - JUDGE_BASE_URL=${JUDGE_BASE_URL:-http://ollama:11434}
       - JUDGE_API_KEY
       - JUDGE_TIMEOUT_S
     extra_hosts:
