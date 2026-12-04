@@ -1,7 +1,7 @@
 # Getting started
 
 Everything runs in Docker — no .NET SDK is needed on your machine. Postgres (with pgvector) and Ollama
-run in their own containers, published on `127.0.0.1:55432` and `127.0.0.1:11434`.
+run in their own containers, published on `127.0.0.1:55432` and `127.0.0.1:11435`.
 
 ## 1. One-time setup
 

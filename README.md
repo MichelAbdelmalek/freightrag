@@ -112,7 +112,7 @@ they sit behind profiles, so `up` does not start them.
 Everything runs in Docker — **no .NET SDK is needed on your machine**.
 
 - Docker Desktop (or Docker Engine with Compose v2)
-- Postgres 17 + pgvector 0.8 and Ollama are services in `compose.yaml` (published on `localhost:55432` and `localhost:11434`
+- Postgres 17 + pgvector 0.8 and Ollama are services in `compose.yaml` (published on `localhost:55432` and `localhost:11435`
   for your own tools). The schema is **code-first**: EF Core migrations create and upgrade it (the `migrate` service, and
   step 2 below); applications never migrate at startup. The embedding and chat models are pulled by the `models` service.
 
