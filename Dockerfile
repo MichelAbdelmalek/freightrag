@@ -5,7 +5,7 @@
 # ---- build: restore (cached layer) then compile everything ----
 # --platform=$BUILDPLATFORM: compile on the machine's native architecture even when building an image
 # for another one (CI publishes amd64 + arm64). The output is portable IL, so no emulation is needed.
-FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.404-noble@sha256:bef136a371963aaa46ec97882845ef6f54dec15728bb4b128b1c2a400ffbc9b4 AS build
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:aff8e56307cc2389d1b07d60a2d9512402361d445be6e24630e1edf89ae50bcd AS build
 WORKDIR /repo
 # Copy only the files that affect restore first, so `dotnet restore` is cached
 # until a project file or package version changes.
@@ -59,7 +59,7 @@ FROM build AS publish
 RUN dotnet publish src/FreightRag.Ingest/FreightRag.Ingest.csproj -c Release --no-build -o /app
 
 # ---- ingest: small runtime image, non-root, no data or secrets baked in ----
-FROM mcr.microsoft.com/dotnet/runtime:10.0.15-noble@sha256:64a538092439382d055c87c0f49092efb8bca883c736c54ae523da7fd8e02d18 AS ingest
+FROM mcr.microsoft.com/dotnet/runtime:10.0.16-noble@sha256:521b9fe16b7ddb58d74c6b8c2a9a5cce1c1b75cfa9a76a51086a88362a10f4d8 AS ingest
 WORKDIR /app
 COPY --from=publish /app ./
 # APP_UID is the built-in non-root "app" user of the official .NET images.
@@ -69,7 +69,7 @@ ENTRYPOINT ["dotnet", "FreightRag.Ingest.dll"]
 CMD ["--data-dir", "/data"]
 
 # ---- api: ASP.NET Core runtime image, non-root, listens on 8080 ----
-FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble@sha256:12b1135f5f8b3c0a214f2a680ff2033dff4f684f445d6c697d9524ceeb303586 AS api
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16-noble@sha256:e4f02c02f087efd118ac2d279306df7ef2c686945dd9e42e53a5666564830cd7 AS api
 WORKDIR /app
 COPY --from=publish-api /app ./
 USER $APP_UID
@@ -78,7 +78,7 @@ EXPOSE 8080
 ENTRYPOINT ["dotnet", "FreightRag.Api.dll"]
 
 # ---- migrate: applies the EF Core migrations (code-first schema), non-root ----
-FROM mcr.microsoft.com/dotnet/runtime:10.0.14-noble@sha256:4f1f30cf0bb4ab0c8b2daa84613051683456f8df4a9bf7c812e20d74962992ac AS migrate
+FROM mcr.microsoft.com/dotnet/runtime:10.0.16-noble@sha256:521b9fe16b7ddb58d74c6b8c2a9a5cce1c1b75cfa9a76a51086a88362a10f4d8 AS migrate
 WORKDIR /app
 COPY --from=publish-migrator /app ./
 USER $APP_UID
